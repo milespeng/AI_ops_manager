@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑主机 - 运维资源管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">运维资源管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/hosts">主机管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/databases">数据库管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cdns">CDN管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/users">用户管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/audit">审计记录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">退出登录</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-6 mb-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h2">编辑主机</h1>
+            <a href="/hosts" class="btn btn-secondary">返回列表</a>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="hostname" class="form-label">主机名</label>
+                            <input type="text" class="form-control" id="hostname" name="hostname" value="{{ .Hostname }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="ip" class="form-label">IP地址</label>
+                            <input type="text" class="form-control" id="ip" name="ip" value="{{ .IP }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="os" class="form-label">操作系统</label>
+                            <input type="text" class="form-control" id="os" name="os" value="{{ .OS }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cpu" class="form-label">CPU</label>
+                            <input type="text" class="form-control" id="cpu" name="cpu" value="{{ .CPU }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="memory" class="form-label">内存</label>
+                            <input type="text" class="form-control" id="memory" name="memory" value="{{ .Memory }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="disk" class="form-label">磁盘</label>
+                            <input type="text" class="form-control" id="disk" name="disk" value="{{ .Disk }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">位置</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ .Location }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="status" class="form-label">状态</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="正常" {{ if eq .Status "正常" }}selected{{ end }}>正常</option>
+                                <option value="异常" {{ if eq .Status "异常" }}selected{{ end }}>异常</option>
+                                <option value="维护" {{ if eq .Status "维护" }}selected{{ end }}>维护</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="creator" class="form-label">创建者</label>
+                            <input type="text" class="form-control" id="creator" name="creator" value="{{ .Creator }}" readonly required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="manager" class="form-label">管理者</label>
+                            <input type="text" class="form-control" id="manager" name="manager" value="{{ .Manager }}" required>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="reset" class="btn btn-secondary">重置</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p>&copy; 2026 运维资源管理系统 - 高效管理运维资源</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

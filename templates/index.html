@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维资源管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 0;
+            margin-bottom: 40px;
+        }
+        .card {
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">运维资源管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/hosts">主机管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/databases">数据库管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cdns">CDN管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/users">用户管理</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/audit">审计记录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">退出登录</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 mb-4">运维资源管理系统</h1>
+            <p class="lead mb-6">高效管理主机、数据库等运维资源，提升运维工作效率</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/hosts" class="btn btn-light btn-lg">管理主机</a>
+                <a href="/databases" class="btn btn-light btn-lg">管理数据库</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-6">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-center p-4 shadow">
+                    <div class="card-icon text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-server" viewBox="0 0 16 16">
+                            <path d="M1.333 2.667C1.333 1.194 2.694 0 4.167 0h7.666C13.306 0 14.667 1.194 14.667 2.667v10.666c0 1.473-1.36 2.667-2.833 2.667H4.167c-1.473 0-2.833-1.194-2.833-2.667V2.667z"/>
+                            <path d="M1.333 2.667v10.666A2.834 2.834 0 0 0 4.167 16h7.666a2.834 2.834 0 0 0 2.833-2.667V2.667A2.834 2.834 0 0 0 11.833 0H4.167A2.834 2.834 0 0 0 1.333 2.667M1.333 1.333a1.5 1.5 0 0 1 1.5-1.5h7.666a1.5 1.5 0 0 1 1.5 1.5v13.334a1.5 1.5 0 0 1-1.5 1.5H2.833a1.5 1.5 0 0 1-1.5-1.5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">主机管理</h3>
+                    <p class="card-text">管理所有服务器主机的基本信息、配置和状态</p>
+                    <a href="/hosts" class="btn btn-primary mt-2">查看主机</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4 shadow">
+                    <div class="card-icon text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-database" viewBox="0 0 16 16">
+                            <path d="M1.343 13.343L.293 14.394a.5.5 0 0 1-.707 0l-.007-.007a.5.5 0 0 1 0-.707l.007-.007L.293 13.606a.5.5 0 0 1 .707 0l.007.007.007.007a.5.5 0 0 1 0 .707l-.007.007zm12.924 0l.007-.007a.5.5 0 0 1 0-.707l-.007-.007-.007-.007a.5.5 0 0 1 .707 0l.007.007L14.394 14a.5.5 0 0 1 0 .707l-.007.007-.007.007a.5.5 0 0 1-.707 0l-.007-.007zM1.293 2.606L.242 3.657a.5.5 0 0 1-.707 0l-.007-.007a.5.5 0 0 1 0-.707l.007-.007L.242 2.343a.5.5 0 0 1 .707 0l.007.007.007.007a.5.5 0 0 1 0 .707l-.007.007zm12.924 0l.007-.007a.5.5 0 0 1 0-.707l-.007-.007-.007-.007a.5.5 0 0 1 .707 0l.007.007L14.394 3a.5.5 0 0 1 0 .707l-.007.007-.007.007a.5.5 0 0 1-.707 0l-.007-.007zM1.343 7.657L.293 8.707a.5.5 0 0 1-.707 0l-.007-.007a.5.5 0 0 1 0-.707l.007-.007L.293 7.394a.5.5 0 0 1 .707 0l.007.007.007.007a.5.5 0 0 1 0 .707l-.007.007zm12.924 0l.007-.007a.5.5 0 0 1 0-.707l-.007-.007-.007-.007a.5.5 0 0 1 .707 0l.007.007L14.394 8a.5.5 0 0 1 0 .707l-.007.007-.007.007a.5.5 0 0 1-.707 0l-.007-.007z"/>
+                            <path d="M8 16a1.5 1.5 0 0 1-1.5-1.5V6.707A1.5 1.5 0 0 1 8 5.207V14.5A1.5 1.5 0 0 1 8 16zM1.5 6.5A1.5 1.5 0 0 1 3 5.007V14.5a1.5 1.5 0 0 1-1.5 1.5v-13A1.5 1.5 0 0 1 1.5 6.5zM14.5 6.5A1.5 1.5 0 0 1 16 5.007V14.5a1.5 1.5 0 0 1-1.5 1.5v-13A1.5 1.5 0 0 1 14.5 6.5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">数据库管理</h3>
+                    <p class="card-text">管理各种类型数据库的配置、版本和运行状态</p>
+                    <a href="/databases" class="btn btn-success mt-2">查看数据库</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4 shadow">
+                    <div class="card-icon text-info">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-bar-chart-line" viewBox="0 0 16 16">
+                            <path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h-2V2zM4.9 11.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-3zm3-4a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-7zm3-2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5v-10z"/>
+                            <path d="M0 1.5A.5.5 0 0 1 .5 1h14a.5.5 0 0 1 0 1H.5A.5.5 0 0 1 0 1.5zm0 4A.5.5 0 0 1 .5 5h14a.5.5 0 0 1 0 1H.5A.5.5 0 0 1 0 5.5zm0 4A.5.5 0 0 1 .5 9h14a.5.5 0 0 1 0 1H.5A.5.5 0 0 1 0 9.5zm0 4a.5.5 0 0 1 .5 0h14a.5.5 0 0 1 0 1H.5a.5.5 0 0 1-.5-.5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">资源统计</h3>
+                    <p class="card-text">实时查看系统资源使用情况和状态统计</p>
+                    <a href="#" class="btn btn-info mt-2">查看统计</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center p-4 shadow">
+                    <div class="card-icon text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-cloud-sun" viewBox="0 0 16 16">
+                            <path d="M11.5 14a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>
+                            <path d="M12 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                            <path d="M5.5 5.5a5 5 0 0 1 8.243-3.74 2.5 2.5 0 1 1 3.146 3.146A5 5 0 0 1 5.5 5.5z"/>
+                            <path d="M10.5 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="card-title">CDN管理</h3>
+                    <p class="card-text">按域名的不同调度到不同的CDN资源上</p>
+                    <a href="/cdns" class="btn btn-warning mt-2">管理CDN</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4">
+        <div class="container text-center">
+            <p>&copy; 2026 运维资源管理系统 - 高效管理运维资源</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
