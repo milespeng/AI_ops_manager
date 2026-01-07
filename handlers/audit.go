@@ -3,56 +3,80 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/gin-gonic/gin"
 	"ops_manager/models"
+
+	"github.com/gin-contrib/sessions"
+	"github.com/gin-gonic/gin"
 )
 
 // 审计记录管理
 func AuditLogsList(c *gin.Context) {
-	var auditList []models.AuditLog
-	for _, audit := range models.AuditLogs {
-		auditList = append(auditList, *audit)
+	// 检查用户角色，只有管理员可以访问审计记录
+	session := sessions.Default(c)
+	role, exists := session.Get("role").(string)
+	if !exists || role != "admin" {
+		c.HTML(http.StatusForbidden, "error.html", gin.H{"Error": "Permission denied. Only admin can access audit logs."})
+		return
 	}
-	c.HTML(http.StatusOK, "audit.html", gin.H{"AuditLogs": auditList})
+
+	auditLogs, err := models.GetAllAuditLogs()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get audit logs"})
+		return
+	}
+	c.HTML(http.StatusOK, "audit.html", gin.H{"AuditLogs": auditLogs, "UserRole": role})
 }
 
 // API路由
 func ApiHosts(c *gin.Context) {
-	var hostList []models.Host
-	for _, host := range models.Hosts {
-		hostList = append(hostList, *host)
+	hosts, err := models.GetAllHosts()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get hosts"})
+		return
 	}
-	c.JSON(http.StatusOK, hostList)
+	c.JSON(http.StatusOK, hosts)
 }
 
 func ApiDatabases(c *gin.Context) {
-	var dbList []models.Database
-	for _, db := range models.Databases {
-		dbList = append(dbList, *db)
+	databases, err := models.GetAllDatabases()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get databases"})
+		return
 	}
-	c.JSON(http.StatusOK, dbList)
+	c.JSON(http.StatusOK, databases)
 }
 
 func ApiCDNs(c *gin.Context) {
-	var cdnList []models.CDN
-	for _, cdn := range models.Cdns {
-		cdnList = append(cdnList, *cdn)
+	cdns, err := models.GetAllCDNs()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get CDNs"})
+		return
 	}
-	c.JSON(http.StatusOK, cdnList)
+	c.JSON(http.StatusOK, cdns)
 }
 
 func ApiUsers(c *gin.Context) {
-	var userList []models.User
-	for _, user := range models.Users {
-		userList = append(userList, *user)
+	users, err := models.GetAllUsers()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get users"})
+		return
 	}
-	c.JSON(http.StatusOK, userList)
+	c.JSON(http.StatusOK, users)
 }
 
 func ApiAuditLogs(c *gin.Context) {
-	var auditList []models.AuditLog
-	for _, audit := range models.AuditLogs {
-		auditList = append(auditList, *audit)
+	// 检查用户角色，只有管理员可以访问审计记录
+	session := sessions.Default(c)
+	role, exists := session.Get("role").(string)
+	if !exists || role != "admin" {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Permission denied. Only admin can access audit logs."})
+		return
 	}
-	c.JSON(http.StatusOK, auditList)
+
+	auditLogs, err := models.GetAllAuditLogs()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get audit logs"})
+		return
+	}
+	c.JSON(http.StatusOK, auditLogs)
 }

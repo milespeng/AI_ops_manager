@@ -7,18 +7,24 @@ import (
 	"strings"
 	"time"
 
+	"ops_manager/models"
+
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"ops_manager/models"
 )
 
 // 用户管理
 func UsersList(c *gin.Context) {
-	var userList []models.User
-	for _, user := range models.Users {
-		userList = append(userList, *user)
+	// 获取用户角色
+	session := sessions.Default(c)
+	role, _ := session.Get("role").(string)
+
+	users, err := models.GetAllUsers()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get users"})
+		return
 	}
-	c.HTML(http.StatusOK, "users.html", gin.H{"Users": userList})
+	c.HTML(http.StatusOK, "users.html", gin.H{"Users": users, "UserRole": role})
 }
 
 func AddUserForm(c *gin.Context) {
@@ -51,7 +57,6 @@ func AddUser(c *gin.Context) {
 
 	now := time.Now()
 	newUser := &models.User{
-		ID:        models.UserIDSeq,
 		Username:  username,
 		Password:  password,
 		Role:      role,
@@ -61,8 +66,11 @@ func AddUser(c *gin.Context) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	models.Users[models.UserIDSeq] = newUser
-	models.UserIDSeq++
+
+	if err := models.CreateUser(newUser); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to add user"})
+		return
+	}
 
 	CreateAuditLog(c, "create", "user", newUser.ID, "创建了用户: "+username)
 	c.Redirect(http.StatusFound, "/users")
@@ -76,9 +84,9 @@ func EditUserForm(c *gin.Context) {
 		return
 	}
 
-	user, exists := models.Users[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+	user, err := models.GetUserByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get user"})
 		return
 	}
 
@@ -93,9 +101,9 @@ func EditUser(c *gin.Context) {
 		return
 	}
 
-	user, exists := models.Users[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+	user, err := models.GetUserByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get user"})
 		return
 	}
 
@@ -115,6 +123,12 @@ func EditUser(c *gin.Context) {
 	user.Creator = c.PostForm("creator")
 	user.Manager = c.PostForm("manager")
 	user.UpdatedAt = time.Now()
+
+	// 保存到数据库
+	if err := models.UpdateUser(user); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to update user"})
+		return
+	}
 
 	// 生成变更描述
 	changes := []string{}
@@ -154,7 +168,11 @@ func DeleteUser(c *gin.Context) {
 		return
 	}
 
-	delete(models.Users, id)
+	if err := models.DeleteUser(id); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to delete user"})
+		return
+	}
+
 	CreateAuditLog(c, "delete", "user", id, "删除了用户: ID="+strconv.Itoa(id))
 	c.Redirect(http.StatusFound, "/users")
 }

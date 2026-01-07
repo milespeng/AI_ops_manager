@@ -7,18 +7,24 @@ import (
 	"strings"
 	"time"
 
+	"ops_manager/models"
+
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"ops_manager/models"
 )
 
 // CDN管理
 func CdnsList(c *gin.Context) {
-	var cdnList []models.CDN
-	for _, cdn := range models.Cdns {
-		cdnList = append(cdnList, *cdn)
+	// 获取用户角色
+	session := sessions.Default(c)
+	role, _ := session.Get("role").(string)
+
+	cdns, err := models.GetAllCDNs()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get CDNs"})
+		return
 	}
-	c.HTML(http.StatusOK, "cdns.html", gin.H{"Cdns": cdnList})
+	c.HTML(http.StatusOK, "cdns.html", gin.H{"Cdns": cdns, "UserRole": role})
 }
 
 func AddCDNForm(c *gin.Context) {
@@ -52,7 +58,6 @@ func AddCDN(c *gin.Context) {
 
 	now := time.Now()
 	newCDN := &models.CDN{
-		ID:        models.CdnIDSeq,
 		Name:      name,
 		Provider:  provider,
 		Domain:    domain,
@@ -63,8 +68,11 @@ func AddCDN(c *gin.Context) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	models.Cdns[models.CdnIDSeq] = newCDN
-	models.CdnIDSeq++
+
+	if err := models.CreateCDN(newCDN); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to add CDN"})
+		return
+	}
 
 	CreateAuditLog(c, "create", "cdn", newCDN.ID, "创建了CDN: "+name)
 	c.Redirect(http.StatusFound, "/cdns")
@@ -78,9 +86,9 @@ func EditCDNForm(c *gin.Context) {
 		return
 	}
 
-	cdn, exists := models.Cdns[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "CDN not found"})
+	cdn, err := models.GetCDNByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get CDN"})
 		return
 	}
 
@@ -95,9 +103,9 @@ func EditCDN(c *gin.Context) {
 		return
 	}
 
-	cdn, exists := models.Cdns[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "CDN not found"})
+	cdn, err := models.GetCDNByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get CDN"})
 		return
 	}
 
@@ -117,6 +125,12 @@ func EditCDN(c *gin.Context) {
 	cdn.Manager = c.PostForm("manager")
 	cdn.Status = c.PostForm("status")
 	cdn.UpdatedAt = time.Now()
+
+	// 保存到数据库
+	if err := models.UpdateCDN(cdn); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to update CDN"})
+		return
+	}
 
 	// 生成变更描述
 	changes := []string{}
@@ -156,7 +170,11 @@ func DeleteCDN(c *gin.Context) {
 		return
 	}
 
-	delete(models.Cdns, id)
+	if err := models.DeleteCDN(id); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to delete CDN"})
+		return
+	}
+
 	CreateAuditLog(c, "delete", "cdn", id, "删除了CDN: ID="+strconv.Itoa(id))
 	c.Redirect(http.StatusFound, "/cdns")
 }

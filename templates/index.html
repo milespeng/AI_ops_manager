@@ -48,9 +48,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="/users">用户管理</a>
                     </li>
+                    {{ if eq .UserRole "admin" }}
                     <li class="nav-item">
                         <a class="nav-link" href="/audit">审计记录</a>
                     </li>
+                    {{ end }}
                     <li class="nav-item">
                         <a class="nav-link" href="/logout">退出登录</a>
                     </li>

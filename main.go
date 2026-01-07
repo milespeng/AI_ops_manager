@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"ops_manager/handlers"
+	"ops_manager/models"
 	"ops_manager/routes"
 )
 
@@ -13,6 +14,18 @@ import (
 var templates *template.Template
 
 func init() {
+	// 初始化数据库
+	if err := models.InitDB(); err != nil {
+		fmt.Printf("Failed to initialize database: %v\n", err)
+		os.Exit(1)
+	}
+
+	// 创建表结构
+	if err := models.CreateTables(); err != nil {
+		fmt.Printf("Failed to create tables: %v\n", err)
+		os.Exit(1)
+	}
+
 	// 初始化示例数据
 	handlers.InitSampleData()
 

@@ -7,18 +7,24 @@ import (
 	"strings"
 	"time"
 
+	"ops_manager/models"
+
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"ops_manager/models"
 )
 
 // 主机管理
 func HostsList(c *gin.Context) {
-	var hostList []models.Host
-	for _, host := range models.Hosts {
-		hostList = append(hostList, *host)
+	// 获取用户角色
+	session := sessions.Default(c)
+	role, _ := session.Get("role").(string)
+
+	hosts, err := models.GetAllHosts()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get hosts"})
+		return
 	}
-	c.HTML(http.StatusOK, "hosts.html", gin.H{"Hosts": hostList})
+	c.HTML(http.StatusOK, "hosts.html", gin.H{"Hosts": hosts, "UserRole": role})
 }
 
 func AddHostForm(c *gin.Context) {
@@ -55,7 +61,6 @@ func AddHost(c *gin.Context) {
 
 	now := time.Now()
 	newHost := &models.Host{
-		ID:        models.HostIDSeq,
 		Hostname:  hostname,
 		IP:        ip,
 		OS:        os,
@@ -69,8 +74,11 @@ func AddHost(c *gin.Context) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	models.Hosts[models.HostIDSeq] = newHost
-	models.HostIDSeq++
+
+	if err := models.CreateHost(newHost); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to add host"})
+		return
+	}
 
 	CreateAuditLog(c, "create", "host", newHost.ID, "创建了主机: "+hostname)
 	c.Redirect(http.StatusFound, "/hosts")
@@ -84,9 +92,9 @@ func EditHostForm(c *gin.Context) {
 		return
 	}
 
-	host, exists := models.Hosts[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Host not found"})
+	host, err := models.GetHostByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get host"})
 		return
 	}
 
@@ -101,9 +109,9 @@ func EditHost(c *gin.Context) {
 		return
 	}
 
-	host, exists := models.Hosts[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Host not found"})
+	host, err := models.GetHostByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get host"})
 		return
 	}
 
@@ -130,6 +138,12 @@ func EditHost(c *gin.Context) {
 	host.Creator = c.PostForm("creator")
 	host.Manager = c.PostForm("manager")
 	host.UpdatedAt = time.Now()
+
+	// 保存到数据库
+	if err := models.UpdateHost(host); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to update host"})
+		return
+	}
 
 	// 生成变更描述
 	changes := []string{}
@@ -178,7 +192,11 @@ func DeleteHost(c *gin.Context) {
 		return
 	}
 
-	delete(models.Hosts, id)
+	if err := models.DeleteHost(id); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to delete host"})
+		return
+	}
+
 	CreateAuditLog(c, "delete", "host", id, "删除了主机: ID="+strconv.Itoa(id))
 	c.Redirect(http.StatusFound, "/hosts")
 }

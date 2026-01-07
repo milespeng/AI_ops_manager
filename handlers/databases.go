@@ -7,24 +7,36 @@ import (
 	"strings"
 	"time"
 
+	"ops_manager/models"
+
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
-	"ops_manager/models"
 )
 
 // 数据库管理
 func DatabasesList(c *gin.Context) {
-	var dbList []models.Database
-	for _, db := range models.Databases {
-		dbList = append(dbList, *db)
+	// 获取用户角色
+	session := sessions.Default(c)
+	role, _ := session.Get("role").(string)
+
+	databases, err := models.GetAllDatabases()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get databases"})
+		return
+	}
+
+	hosts, err := models.GetAllHosts()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get hosts"})
+		return
 	}
 
 	hostDict := make(map[int]string)
-	for _, host := range models.Hosts {
+	for _, host := range hosts {
 		hostDict[host.ID] = host.Hostname
 	}
 
-	c.HTML(http.StatusOK, "databases.html", gin.H{"Databases": dbList, "HostDict": hostDict})
+	c.HTML(http.StatusOK, "databases.html", gin.H{"Databases": databases, "HostDict": hostDict, "UserRole": role})
 }
 
 func AddDatabaseForm(c *gin.Context) {
@@ -34,12 +46,13 @@ func AddDatabaseForm(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/login")
 		return
 	}
-	
-	var hostList []models.Host
-	for _, host := range models.Hosts {
-		hostList = append(hostList, *host)
+
+	hosts, err := models.GetAllHosts()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get hosts"})
+		return
 	}
-	c.HTML(http.StatusOK, "add_database.html", gin.H{"Hosts": hostList, "Username": username})
+	c.HTML(http.StatusOK, "add_database.html", gin.H{"Hosts": hosts, "Username": username})
 }
 
 func AddDatabase(c *gin.Context) {
@@ -66,7 +79,6 @@ func AddDatabase(c *gin.Context) {
 
 	now := time.Now()
 	newDB := &models.Database{
-		ID:        models.DbIDSeq,
 		Name:      name,
 		Type:      type_,
 		Version:   version,
@@ -78,8 +90,11 @@ func AddDatabase(c *gin.Context) {
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
-	models.Databases[models.DbIDSeq] = newDB
-	models.DbIDSeq++
+
+	if err := models.CreateDatabase(newDB); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to add database"})
+		return
+	}
 
 	CreateAuditLog(c, "create", "database", newDB.ID, "创建了数据库: "+name)
 	c.Redirect(http.StatusFound, "/databases")
@@ -93,15 +108,16 @@ func EditDatabaseForm(c *gin.Context) {
 		return
 	}
 
-	dbItem, exists := models.Databases[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Database not found"})
+	dbItem, err := models.GetDatabaseByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get database"})
 		return
 	}
 
-	var hostList []models.Host
-	for _, host := range models.Hosts {
-		hostList = append(hostList, *host)
+	hosts, err := models.GetAllHosts()
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get hosts"})
+		return
 	}
 
 	data := struct {
@@ -114,7 +130,7 @@ func EditDatabaseForm(c *gin.Context) {
 		Status  string
 		Creator string
 		Manager string
-		Hosts   []models.Host
+		Hosts   []*models.Host
 	}{
 		ID:      dbItem.ID,
 		Name:    dbItem.Name,
@@ -125,7 +141,7 @@ func EditDatabaseForm(c *gin.Context) {
 		Status:  dbItem.Status,
 		Creator: dbItem.Creator,
 		Manager: dbItem.Manager,
-		Hosts:   hostList,
+		Hosts:   hosts,
 	}
 
 	c.HTML(http.StatusOK, "edit_database.html", data)
@@ -139,9 +155,9 @@ func EditDatabase(c *gin.Context) {
 		return
 	}
 
-	dbItem, exists := models.Databases[id]
-	if !exists {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Database not found"})
+	dbItem, err := models.GetDatabaseByID(id)
+	if err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to get database"})
 		return
 	}
 
@@ -166,6 +182,12 @@ func EditDatabase(c *gin.Context) {
 	dbItem.Creator = c.PostForm("creator")
 	dbItem.Manager = c.PostForm("manager")
 	dbItem.UpdatedAt = time.Now()
+
+	// 保存到数据库
+	if err := models.UpdateDatabase(dbItem); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to update database"})
+		return
+	}
 
 	// 生成变更描述
 	changes := []string{}
@@ -208,7 +230,11 @@ func DeleteDatabase(c *gin.Context) {
 		return
 	}
 
-	delete(models.Databases, id)
+	if err := models.DeleteDatabase(id); err != nil {
+		c.HTML(http.StatusInternalServerError, "error.html", gin.H{"Error": "Failed to delete database"})
+		return
+	}
+
 	CreateAuditLog(c, "delete", "database", id, "删除了数据库: ID="+strconv.Itoa(id))
 	c.Redirect(http.StatusFound, "/databases")
 }

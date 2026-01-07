@@ -26,9 +26,9 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 		
-		// 验证用户是否存在且状态正常
-		user, ok := models.Users[userID]
-		if !ok || user.Status != "active" {
+		// 从数据库中验证用户是否存在且状态正常
+		user, err := models.GetUserByID(userID)
+		if err != nil || user == nil || user.Status != "active" {
 			c.Redirect(http.StatusFound, "/login")
 			c.Abort()
 			return
